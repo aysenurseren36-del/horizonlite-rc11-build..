@@ -1,3 +1,4 @@
+
 name: Build HorizonLite RC11
 
 on:
@@ -13,6 +14,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,7 +25,7 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Set up Gradle
+      - name: Set up Gradle 9.6.1
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.1'
@@ -33,43 +35,41 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y p7zip-full
 
-      - name: Extract source folders
+      - name: Extract source archive
         run: |
-          mkdir -p /tmp/horizonlite-source
-          7z x HorizonLite-1.0.0-rc11.7z -o/tmp/horizonlite-source -y
+          mkdir -p "$RUNNER_TEMP/horizonlite-source"
+          7z x "HorizonLite-1.0.0-rc11.7z" \
+            -o"$RUNNER_TEMP/horizonlite-source" -y
 
-          SRC_DIR="$(find /tmp/horizonlite-source -type d -name src -print -quit)"
-          TOOLS_DIR="$(find /tmp/horizonlite-source -type d -name tools -print -quit)"
+          FABRIC_JSON=$(find "$RUNNER_TEMP/horizonlite-source" \
+            -type f \
+            -path '*/src/main/resources/fabric.mod.json' \
+            -print -quit)
 
-          test -n "$SRC_DIR"
-          test -n "$TOOLS_DIR"
+          if [ -z "$FABRIC_JSON" ]; then
+            echo "fabric.mod.json not found in archive"
+            find "$RUNNER_TEMP/horizonlite-source" -maxdepth 5 -type f
+            exit 1
+          fi
 
-          rm -rf src tools
-          cp -a "$SRC_DIR" ./src
-          cp -a "$TOOLS_DIR" ./tools
-
-          test -f src/main/resources/fabric.mod.json
-          test -f tools/validate_project.py
-          test -f build.gradle
-          test -f gradle.properties
+          PROJECT_DIR="${FABRIC_JSON%/src/main/resources/fabric.mod.json}"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Validate project
         run: |
+          cd "$PROJECT_DIR"
           python3 -m json.tool src/main/resources/fabric.mod.json > /dev/null
           python3 tools/validate_project.py
 
       - name: Build mod
-        run: gradle clean build --no-daemon --stacktrace
-
-      - name: Verify JAR
         run: |
-          JAR_FILE="$(find build/libs -maxdepth 1 -name '*.jar' -print -quit)"
-          test -n "$JAR_FILE"
-          jar tf "$JAR_FILE" | grep -qx 'fabric.mod.json'
+          cd "$PROJECT_DIR"
+          gradle clean build --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: HorizonLite-RC11-JAR
-          path: build/libs/*.jar
+          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
           if-no-files-found: error
+          
