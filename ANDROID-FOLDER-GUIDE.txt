@@ -1,0 +1,26 @@
+HORIZONLITE RC11 — ANDROID DOSYA REHBERI
+
+Bu paket kaynak kodudur; derlenmis JAR degildir.
+Hedef: Minecraft Java 26.1.2 / Fabric / Java 25.
+
+RC11 oncelikleri:
+- Survival icin FEATURES verisi: koyler, yapilar, magaralar, carver gecitleri, agaclar ve yerlestirilmis ozellikler.
+- Overworld, Nether ve End icin boyut-genel worldgen yolu; G tusu her boyutta ayri baslatilir.
+- 2x2x2 hucrelerde her blok icin ayri doluluk biti; tek blok genisligindeki tuneller ve bosluklar korunur.
+- Karisik hucrelerde cevher, log, yaprak ve yapi malzemeleri icin seyrek blok-bazli malzeme kayitlari.
+- Merdiven, slab, cit, cam panel ve trapdoor gibi tam kupe benzemeyen bloklar icin hem yakin hem uzak hacim katmaninda 4x4x4 alt-hucre geometri yaklasimi.
+- Uzak katmanda yalnizca tamamen dolu, tek malzemeli ve tam-kup gruplar 4 blokluk kup olarak birlestirilir; hava boslugu, cevher/yapi malzemesi farki veya parca geometri varsa blok detaylari korunur.
+- G dunyayi oyuncuya en yakin bekleyen chunk'lardan uretir; orman yuzey oruntusunde yaprak tepeleri korunur.
+- Bos outline seklindeki etiketli bitkiler capraz siluetle gosterilir; sivi yuksekligi dort dikey katmana yaklastirilir. Gercek model quad'lari, sivi animasyonu ve seffaflik henuz birebir degildir.
+- 3B hacim detay yaricapi: Balanced 8, High 16, Full Detail 24 chunk; daha uzakta 4 blokluk kaba 3B hacim.
+- Canli varlik LOD'u kapsama dahil degildir.
+
+Format 5, 6 ve 7 sayfa kayitlari okunabilir. Yeni format 8, parca-blok geometri maskelerini de kaydeder. Yeni malzeme ve parca-geometri istisnalari format 8'de saklanir.
+
+Dogrulama:
+1) python3 tools/validate_project.py
+2) JDK 25 ve Gradle 9.6.1 ile gradle clean build
+3) JAR'i Minecraft 26.1.2'de Overworld, Nether ve End'de test et
+4) Zalith Launcher 2 + MobileGlues + Mali-G52 uzerinde goruntu/FPS/RAM/isi testi yap
+
+Mevcut calisma ortaminda yalnizca OpenJDK 21 var ve Gradle kurulu degil. Bu nedenle JAR veya Android performansi dogrulanmis degildir.
